@@ -13,7 +13,7 @@ First-release learning implementation, with explicit scope below. This is one in
 - 30–240 BPM metronome
 - Lookahead audio scheduling
 - Mouse/Space taps
-- Mean-absolute and RMS timing error
+- Signed timing chart with mean-absolute, signed, and RMS timing error
 
 ## Requirements
 
@@ -36,7 +36,7 @@ Start at 120 BPM, tap Space repeatedly, inspect signed errors, reset taps, and c
 
 ## Architecture, configuration, and data
 
-core.ts validates increasing timestamps and compares each tap with the nearest beat grid anchored at the first tap. Browser AudioContext schedules short oscillator clicks with a 100 ms lookahead/25 ms timer. The first beat is accented every four beats. Up to 64 taps are retained. Stop closes audio; tempo is locked while playing. Tests verify perfect grids, signed drift, and invalid timing. No data is saved.
+The timing model compares each tap with the nearest beat. While the metronome plays, the grid is anchored to the scheduled first beat and uses the browser output timestamp where supported. Tapping without a metronome starts a free grid at the first tap. The reference stays fixed as the 64-tap window rolls. Stop closes audio, and playback locks the tempo.
 
 ## Verification
 
@@ -46,17 +46,17 @@ Build with the quick-start command where needed, then run:
 node --test test.ts
 ```
 
-Manual acceptance: Start at 120 BPM, tap Space repeatedly, inspect signed errors, reset taps, and compare at a slower tempo. Stop before changing tempo. Also test malformed inputs and an unwritable output destination.
+Manual acceptance: Start at 120 BPM, tap Space repeatedly, inspect signed errors, reset taps, and compare at a slower tempo. Stop before changing tempo. Also test malformed tempo input and starting or stopping playback rapidly.
 
 See [validation record](docs/VALIDATION.md) for observed checks and their limits. CI results verify only what the workflow runs; they do not establish native GUI correctness or production readiness.
 
 ## Limitations and next steps
 
-Not calibrated for audio/input latency, clinical measurement, or professional timing certification. Tap grid anchors to the first tap rather than the audible metronome start, so fixed phase offsets are not measured. Missed beats can still match the nearest grid. Browser scheduling/tab throttling affects performance. Audio requires user activation.
+Not calibrated for audio/input latency, clinical measurement, or professional timing certification. The browser clock estimates the audible beat timing when an output timestamp is available. Physical sound and input latency can still affect measured offsets. Missed beats can still match the nearest grid. Browser scheduling/tab throttling affects performance. Audio requires user activation.
 
 ## Troubleshooting
 
-Use the exact platform/toolchain above. Preserve originals and use synthetic fixtures first. Errors are displayed in the UI or stderr. A headless machine can run the model tests but cannot verify native GUI/audio behavior. Output paths are chosen explicitly; keep backups of important data.
+Use the exact platform/toolchain above. Preserve originals and use synthetic fixtures first. Errors are displayed in the UI or stderr. A headless machine can run the model tests but cannot verify native GUI/audio behavior. Timing data stays in memory until the page closes.
 
 ## Source map
 
